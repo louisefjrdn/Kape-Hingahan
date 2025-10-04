@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kape Hingahan | Menu & Delivery</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Google Fonts: Montserrat (Readable Body), Poppins (Headings) and added Playfair Display (Artistic Main Title) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@700;900&family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Define custom colors and fonts based on the cafe aesthetic */
+        :root {
+            --color-cream: #FAF0E6; /* Warm Cream Background */
+            --color-coffee: #4B3832; /* Deep Coffee Brown Text */
+            --color-caramel: #D4AC64; /* Soft Caramel Accent */
+            --font-heading: 'Playfair Display', serif; /* Changed to Playfair Display for artistic feel */
+            --font-body: 'Montserrat', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--color-coffee);
+            background-color: var(--color-cream); /* Base color for the beige look */
+            /* Added subtle aged paper texture for a rustic, countryside feel (Beige/Brown Vibe) */
+            background-image: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+            background-repeat: repeat;
+            background-attachment: fixed;
+            scroll-behavior: smooth;
+            padding-top: 64px; /* Space for the fixed navigation bar */
+        }
+
+        /* Adjust the scroll target position for fixed header compensation */
+        section {
+            scroll-margin-top: 64px;
+        }
+        
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            color: var(--color-coffee);
+        }
+
+        /* Utility classes for the custom palette */
+        .text-coffee { color: var(--color-coffee); }
+        .bg-coffee { background-color: var(--color-coffee); }
+        .text-caramel { color: var(--color-caramel); }
+        .bg-caramel { background-color: var(--color-caramel); }
+        .border-caramel { border-color: var(--color-caramel); }
+
+        /* Custom style for the menu table rows for better visual separation */
+        .menu-row:nth-child(even) {
+            background-color: rgba(75, 56, 50, 0.03); /* Slight tint for alternating rows */
+        }
+
+        .menu-row {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-row:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Modal Overlay and Content Styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none; /* Controlled by JS */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            transform: scale(0.9);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- === START STICKY NAVIGATION BAR === -->
+    <nav class="fixed top-0 w-full z-50 bg-coffee shadow-2xl h-16">
+        <div class="container mx-auto px-6 h-full flex justify-between items-center">
+            <!-- Logo/Brand Name -->
+            <a href="#home" class="text-2xl font-black text-white hover:text-caramel transition tracking-wider" style="font-family: var(--font-heading);">
+                Kape Hingahan
+            </a>
+            
+            <!-- Desktop Navigation Links -->
+            <div class="hidden sm:flex space-x-8">
+                <a href="#home" class="text-white hover:text-caramel transition font-semibold">Home</a>
+                <a href="#about" class="text-white hover:text-caramel transition font-semibold">About Us</a>
+                <a href="#menu" class="text-white hover:text-caramel transition font-semibold">Menu</a>
+                <a href="#contact" class="text-white hover:text-caramel transition font-semibold">Contact Us</a>
+            </div>
+
+            <!-- Mobile Menu Button (Hamburger) -->
+            <button id="mobile-menu-button" class="sm:hidden text-white focus:outline-none">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown (Initially Hidden) -->
+        <div id="mobile-menu" class="hidden sm:hidden bg-coffee/95 backdrop-blur-sm pb-2 shadow-lg absolute w-full">
+            <a href="#home" onclick="toggleMobileMenu()" class="block px-6 py-3 text-white hover:bg-coffee/70 hover:text-caramel transition font-semibold border-t border-caramel/50">Home</a>
+            <a href="#about" onclick="toggleMobileMenu()" class="block px-6 py-3 text-white hover:bg-coffee/70 hover:text-caramel transition font-semibold">About Us</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="block px-6 py-3 text-white hover:bg-coffee/70 hover:text-caramel transition font-semibold">Menu</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block px-6 py-3 text-white hover:bg-coffee/70 hover:text-caramel transition font-semibold">Contact Us</a>
+        </div>
+    </nav>
+    <!-- === END STICKY NAVIGATION BAR === -->
+
+    <!-- Header & Hero Section - UPDATED WITH IMAGE AND DARK OVERLAY -->
+    <header id="home" class="py-12 md:py-24 bg-cover bg-center text-center shadow-2xl" 
+        style="background-image: linear-gradient(rgba(75, 56, 50, 0.6), rgba(75, 56, 50, 0.6)), url('cafe.jpg'); background-color: var(--color-coffee); background-size: cover; background-position: center;">
+        <div class="container mx-auto px-6">
+            <h1 class="text-4xl sm:text-7xl font-black uppercase text-white tracking-wider leading-tight" style="color: var(--color-caramel);">
+                KAPE HINGAHAN
+            </h1>
+            <p class="mt-4 text-xl sm:text-2xl font-medium text-white opacity-90">
+                A Moment to Breathe. <span class="block font-normal">Your Countryside Haven for Coffee & Comfort Food.</span>
+            </p>
+            <div class="mt-8 space-y-4 sm:space-y-0 sm:space-x-6">
+                <!-- Main Interactive CTA Button -->
+                <button onclick="openOrderModal()" class="inline-block px-10 py-4 rounded-full bg-caramel text-coffee font-extrabold uppercase transition duration-300 hover:bg-white hover:text-coffee shadow-2xl transform hover:scale-105">
+                    Order Now & Get FREE Delivery!
+                </button>
+                <a href="#menu" class="inline-block px-8 py-4 rounded-full bg-white text-coffee font-bold uppercase transition duration-300 hover:bg-caramel hover:text-coffee shadow-lg transform hover:scale-105">
+                    Explore Menu
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- About Us Section (New Location) -->
+    <section id="about" class="py-12 md:py-20 px-6">
+        <div class="container mx-auto">
+            <div class="bg-white p-8 md:p-12 rounded-2xl shadow-xl border-t-8 border-caramel">
+                <h2 class="text-3xl font-bold mb-6 text-coffee border-b pb-2 border-caramel">Our Story: A Haven for Rest!</h2>
+                
+                <p class="text-lg mb-4">
+                    Welcome to Kape Hingahan! We started with a simple vision: to bring delicious, comforting Filipino snacks and drinks to our community in Asingan, creating a restful spot for everyone. From our freshly rolled Takoyaki to our hearty Lomi bowls and wide selection of milk teas, every item is prepared with passion and the finest local ingredients.
+                </p>
+                <p class="text-lg">
+                    We believe great food and friendly service go hand-in-hand. Come visit us or order today to experience the joy we bake and brew into everything we make!
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Item Section (Highly Marketable) -->
+    <section id="featured" class="py-12 md:py-16 px-6">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row bg-coffee text-white rounded-2xl shadow-2xl overflow-hidden transform transition duration-500 hover:scale-[1.02]">
+                <div class="md:w-1/3 bg-caramel flex items-center justify-center p-6 md:p-10">
+                    <h3 class="text-3xl md:text-4xl font-black text-coffee uppercase text-center tracking-wider">
+                        Today's<br>Special
+                    </h3>
+                </div>
+                <div class="md:w-2/3 p-8 md:p-10">
+                    <h4 class="text-3xl font-bold mb-2" style="color: var(--color-caramel);">The Ultimate Lomi Bowl</h4>
+                    <p class="text-lg mb-4 opacity-90">
+                        Thick, savory broth packed with fresh noodles, rich meat toppings, and perfectly cooked eggs. The perfect comfort food for any weather.
+                    </p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl font-black text-white">Starting at ₱ 60</span>
+                        <button onclick="openOrderModal()" class="px-6 py-3 rounded-full bg-white text-coffee font-bold uppercase transition duration-300 hover:bg-caramel hover:text-coffee shadow-lg">
+                            Grab Yours
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-12 md:py-20 px-6 bg-cream">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12 text-coffee">Our Full Menu</h2>
+            
+            <!-- Food Favorites (Snack Icon Added) -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold text-caramel mb-6 pb-2 border-b-2 border-caramel inline-flex items-center">
+                    <!-- Snack Icon (Fries/Fast Food) -->
+                    <svg class="w-7 h-7 mr-3 text-caramel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 21v-4"/>
+                        <path d="M12 21v-8"/>
+                        <path d="M17 21v-2"/>
+                        <path d="M21 15c0 1.25-.75 2-2 2H5c-1.25 0-2-.75-2-2V7c0-1.25.75-2 2-2h14c1.25 0 2 .75 2 2v8z"/>
+                    </svg>
+                    Food Favorites
+                </h3>
+                <div class="bg-white rounded-xl overflow-hidden shadow-lg">
+                    <div class="divide-y divide-gray-100">
+                        <!-- Menu Items -->
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-2/3">Fries</span>
+                            <span class="font-bold text-caramel w-1/3 text-right">₱ 20</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-2/3">Siomai</span>
+                            <span class="font-bold text-caramel w-1/3 text-right">₱ 20</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-2/3">Shanghai</span>
+                            <span class="font-bold text-caramel w-1/3 text-right">₱ 20</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-full">Pansit Cantoon</span>
+                            <span class="font-bold text-caramel w-full text-right sm:text-left">₱ 25</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-full">Pansit Cantoon W/ toppings</span>
+                            <span class="font-bold text-caramel w-full text-right sm:text-left">₱ 35</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-2/3">Sisig w/ Rice</span>
+                            <span class="font-bold text-caramel w-1/3 text-right">₱ 60</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-full">Lomi</span>
+                            <span class="font-bold text-caramel w-full text-right text-sm sm:text-base">Small ₱ 60 · Med ₱ 100 · Large ₱ 150</span>
+                        </div>
+                        <div class="menu-row flex flex-wrap justify-between p-4 sm:p-5">
+                            <span class="font-semibold w-full">Pansit</span>
+                            <span class="font-bold text-caramel w-full text-right text-sm sm:text-base">Small ₱ 60 · Med ₱ 100 · Large ₱ 150</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Takoyaki Menu -->
+            <div class="mb-16">
+                <h3 class="text-2xl font-bold text-caramel mb-6 pb-2 border-b-2 border-caramel inline-block">Fresh Takoyaki</h3>
+                <div class="bg-white rounded-xl overflow-x-auto shadow-lg">
+                    <table class="min-w-full text-left">
+                        <thead class="bg-coffee text-white uppercase text-sm">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Filling</th>
+                                <th scope="col" class="px-6 py-3 text-center">4 Pieces</th>
+                                <th scope="col" class="px-6 py-3 text-center">8 Pieces</th>
+                                <th scope="col" class="px-6 py-3 text-center">12 Pieces</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr class="menu-row">
+                                <td class="px-6 py-4 font-semibold">Veggies</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 30</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 60</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 85</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td class="px-6 py-4 font-semibold">Cheese</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 35</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 70</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 100</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td class="px-6 py-4 font-semibold">Crab</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 40</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 80</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 115</td>
+                            </tr>
+                            <tr class="menu-row">
+                                <td class="px-6 py-4 font-semibold">Squid</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 45</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 90</td>
+                                <td class="px-6 py-4 text-center font-bold text-caramel">₱ 130</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Beverages (Coffee Icon Added) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="lg:col-span-2">
+                    <h3 class="text-2xl font-bold text-caramel mb-6 pb-2 border-b-2 border-caramel inline-flex items-center">
+                        <!-- Updated Coffee/Beverage Icon -->
+                        <svg class="w-7 h-7 mr-3 text-caramel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M10 20c0 1.1-.9 2-2 2H6c-1.1 0-2-.9-2-2V4h10v16z"/>
+                            <path d="M14 4h7a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-7"/>
+                            <path d="M7 4h10"/>
+                        </svg>
+                        Iced Refreshments & Beverages
+                    </h3>
+                    
+                    <!-- Beverage Pricing Card -->
+                    <div class="bg-white p-6 rounded-xl shadow-md mb-8 border-l-4 border-coffee">
+                        <h4 class="font-bold text-xl text-coffee mb-3">All Drinks Pricing</h4>
+                        <ul class="list-disc list-inside text-lg font-semibold">
+                            <li>Small: <span class="text-caramel">₱ 25</span></li>
+                            <li>Medium: <span class="text-caramel">₱ 35</span></li>
+                            <li>Large: <span class="text-caramel">₱ 45</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Milk Tea List -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h4 class="font-bold text-2xl text-coffee mb-4 border-b pb-2">Milk Tea</h4>
+                    <ul class="columns-2 text-md space-y-1">
+                        <li>Okinawa</li>
+                        <li>Cookies And Cream</li>
+                        <li>Red Velvet</li>
+                        <li>Hazelnut</li>
+                        <li>Chocolate</li>
+                        <li>Choco Kisses</li>
+                        <li>Taro</li>
+                        <li>Mango Cheesecake</li>
+                        <li>Caramel Sugar</li>
+                        <li>Black Forest</li>
+                        <li>Matcha</li>
+                        <li>Wintermelon</li>
+                        <li>Dark Chocolate</li>
+                    </ul>
+                </div>
+
+                <!-- Milk Shake & Fruit Tea List -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h4 class="font-bold text-2xl text-coffee mb-4 border-b pb-2">Milk Shake</h4>
+                        <ul class="text-md space-y-1">
+                            <li>Avocado</li>
+                            <li>Melon</li>
+                            <li>Mango</li>
+                            <li>Chocolate</li>
+                            <li>Choco Kisses</li>
+                            <li>Cookies and Cream</li>
+                            <li>Taro</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-lg">
+                        <h4 class="font-bold text-2xl text-coffee mb-4 border-b pb-2">Fruit Tea</h4>
+                        <ul class="text-md space-y-1">
+                            <li>Blueberry</li>
+                            <li>Lychee</li>
+                            <li>Melon</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Us Section (New Final Position) -->
+    <section id="contact" class="py-12 md:py-20 px-6 bg-cream">
+        <div class="container mx-auto">
+            <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl border-t-8 border-coffee">
+                <h2 class="text-4xl font-black text-center mb-10 text-caramel tracking-wide">
+                    Get in Touch & Order
+                </h2>
+                
+                <!-- Updated grid to accommodate 4 key pieces of info: Phone, FB, Location, Hours -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-lg text-center">
+                    
+                    <!-- Contact: Phone -->
+                    <div class="p-6 rounded-xl bg-caramel shadow-md">
+                        <h3 class="font-black text-2xl text-coffee mb-2">Call/Text for Orders</h3>
+                        <p class="text-sm font-medium mb-3">Instant service & free delivery</p>
+                        <a href="tel:09387390751" class="text-coffee text-3xl font-black underline hover:text-white transition block">09387390751</a>
+                    </div>
+                    
+                    <!-- Contact: Facebook -->
+                    <div class="p-6 rounded-xl shadow-md border border-caramel bg-cream">
+                        <h3 class="font-bold text-xl text-caramel mb-2">Connect on Facebook</h3>
+                        <p class="text-coffee text-xl font-black mb-1">Jeberlyn Munoz</p>
+                        <p class="text-sm opacity-75">Message for bulk orders & inquiries</p>
+                        <!-- Added a generic social media icon -->
+                         <svg class="w-8 h-8 mx-auto mt-2 text-coffee" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-3 7h-2c-1.039 0-1.743.435-1.743 1.636v1.364h3.75l-.547 3h-3.203v8h-3v-8h-2.5v-3h2.5v-2.19c0-2.31 1.488-3.693 3.565-3.693 1.011 0 1.874.075 2.115.111v2.54z"/></svg>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="p-6 rounded-xl shadow-md border border-caramel bg-cream">
+                        <h3 class="font-bold text-xl text-caramel mb-2">Our Location</h3>
+                        <p class="text-coffee">Zone 6 Riverside Calepaan Asingan, Pangasinan</p>
+                    </div>
+
+                    <!-- Hours -->
+                    <div class="p-6 rounded-xl shadow-md border border-caramel bg-cream">
+                        <h3 class="font-bold text-xl text-caramel mb-2">Open Hours</h3>
+                        <p class="text-coffee font-black text-2xl">8:00 AM – 7:00 PM</p>
+                        <p class="text-sm opacity-75">Open daily</p>
+                    </div>
+                </div>
+
+                <div class="mt-10 text-center">
+                    <button onclick="openOrderModal()" class="inline-block px-10 py-4 rounded-full bg-coffee text-white font-extrabold uppercase transition duration-300 hover:bg-caramel hover:text-coffee shadow-2xl transform hover:scale-105">
+                        Click to Order Now!
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-coffee text-center p-6 md:p-10 text-white mt-12">
+        <p class="text-2xl font-bold mb-2 uppercase" style="color: var(--color-caramel);">Kape Hingahan</p>
+        <p class="text-sm">Zone 6 Riverside Calepaan Asingan, Pangasinan</p>
+        <!-- Updated footer to include both contacts -->
+        <p class="text-sm mt-1">Contact: <a href="tel:09387390751" class="underline hover:text-caramel">09387390751</a> | FB: Jeberlyn Munoz</p>
+    </footer>
+
+    <!-- Order Modal (Interactive Element) -->
+    <div id="order-modal" class="modal-overlay">
+        <div class="modal-content bg-white p-8 sm:p-10 rounded-xl shadow-2xl max-w-lg w-11/12">
+            <h3 class="text-3xl font-bold mb-4 text-coffee flex justify-between items-center">
+                Place Your Order!
+                <button onclick="closeOrderModal()" class="text-gray-500 hover:text-coffee transition">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </h3>
+            <p class="text-lg mb-6">
+                To order and claim your **FREE Delivery**, please contact us directly via phone or send a message on Facebook!
+            </p>
+            
+            <div class="p-4 bg-caramel rounded-lg text-center mb-6">
+                <p class="text-coffee text-xl font-extrabold tracking-wider">
+                    Contact Now:
+                </p>
+                <a href="tel:09387390751" class="text-coffee text-4xl font-black underline hover:text-white transition block mt-1">
+                    09387390751
+                </a>
+                <p class="text-coffee text-2xl font-black mt-2">
+                    FB: Jeberlyn Munoz
+                </p>
+            </div>
+
+            <p class="text-sm text-center text-gray-600">
+                You can specify your items and delivery location with our team.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * JavaScript for Modal Interaction, Smooth Scrolling, and Navigation
+         */
+
+        const modal = document.getElementById('order-modal');
+
+        // Function to open the order modal
+        function openOrderModal() {
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling while modal is open
+        }
+
+        // Function to close the order modal
+        function closeOrderModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        // Close modal when clicking outside the content
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) {
+                closeOrderModal();
+            }
+        });
+
+        // Close modal when pressing the ESC key
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && modal.classList.contains('open')) {
+                closeOrderModal();
+            }
+        });
+
+        // === Navigation Functionality ===
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        // Function to toggle the mobile menu
+        window.toggleMobileMenu = function() {
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        mobileMenuButton.addEventListener('click', window.toggleMobileMenu);
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                // Hide mobile menu if open (for mobile users)
+                if (!mobileMenu.classList.contains('hidden')) {
+                    window.toggleMobileMenu();
+                }
+
+                const targetId = this.getAttribute('href');
+                document.querySelector(targetId).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
